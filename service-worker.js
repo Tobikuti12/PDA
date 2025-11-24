@@ -3,9 +3,9 @@ var cacheFiles= [
     'index.html',
     'products.js',
     'petstore.webmanifest',
-    'image/book.jpg',
-    'image/cat food.jpg',
-    'image/Dog Food.jpg',
+    'image/book.webp',
+    'image/cat food.webp',
+    'image/Dog Food.webp',
     'image/icon-store-512.png',
 ]
 self.addEventListener('install', (e) => {
