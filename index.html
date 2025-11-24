@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+    <script src="products.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="manifest" href="petstore.webmanifest">
+    <!-- <script src="products.js"></script>   -->
+    <style>
+    
+.addtocart{
+    background-color: blue;
+    color: white;
+    border-radius: 10px;
+    height: 30px;
+    width: 100px;
+    border: none;
+}
+
+.product{
+    border:1px grey solid;
+    padding: 20px;
+    margin: 20px;
+    text-align: center;
+}
+</style>
+<script>
+    if('serviceWorker' in navigator){
+        navigator.serviceWorker.register('service-worker.js');
+    };
+</script>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <button v-on:click="showCheckout">
+                {{cartItemCount}}
+                <span class="fa-solid fa-cart-shopping"></span>CheckOut
+                
+            </button>
+        </header>
+        <main>
+             <div v-if='showProduct'>
+            <h1 v-text="sitename"></h1>
+
+            <div class="product" v-for="product in products">
+            <h1 v-text="product.title"></h1>
+            <img width="20%" height="200px" v-bind:src="product.image">
+            <p v-text="product.description"></p>
+            <p v-text="product.availableInventory"></p>
+            <button class="addtocart" v-on:click="addtocart(product)" v-if="canAddToCart(product)">add to cart</button>
+            <button disabled='disabled' v-else>add to cart</button>
+            <span v-if='product.availableInventory === cartCount(product.id)'>
+                All out!
+            </span>
+            <span v-else-if="product.availableInventory - cartCount(product.id) <5">
+                only {{ product.availableInventory - cartCount(product.id)}} left!
+            </span>
+            <span v-else>buy now!</span>
+
+             
+
+             <div>
+                <span v-for='n in product.rating'>★</span>
+                <span v-for='n in 5-product.rating'>☆</span>
+             </div>
+
+             </div>
+
+             </div>
+            
+             <div v-else>
+                <h2>Checkout</h2>
+                <p>
+                    <strong>First Name:</strong>
+                    <input v-model.trim="order.firstname" />
+                </p>
+                <p>
+                    <strong>Last Name:</strong>
+                    <input v-model.trim="order.lastname" />
+                </p>
+                <p>
+                    <strong>Address:</strong>
+                    <input v-model="order.address" />
+                </p>
+                <p>
+                    <strong>City:</strong>
+                    <input v-model="order.city" />
+                </p>
+                <p>
+                    <strong>state:</strong>
+                    <select v-model="order.state">
+                        <option disabled value="">state</option>
+                        <option v-for="(state,key) in states" v-bind:value="state">
+                            {{key}}
+                        </option>
+                    </select>
+                </p>
+                <p><input v-bind:true-value="order.sendGift" v-bind:false-value="order.doNotSendGift" type="checkbox" v-model="order.gift" id="gift">
+                <label for="gift">Shift As a gift</label>
+                </p>
+                <p>
+                    <input type="radio" v-model="order.method" value="home" id="home">
+                    <label for="home">Home</label>
+                    <input type="radio" v-model="order.method" value="buisness" id="buisness">
+                    <label for="buisness">buisness</label>
+                </p>
+                <p><strong>Zip/Postal Code:</strong>
+                <input type="number" v-model.number="order.zip">
+                </p>
+                <h2>order information </h2>
+                <p>FirstName: {{order.firstname}}</p>
+                <p>Lastname: {{order.lastname}}</p>
+                <p>Address: {{order.address}}</p>
+                <p>City: {{order.city}}</p>
+                <p>State: {{order.state}}</p>
+                <p>Zip: {{order.zip}}</p>
+                <p>Gift: {{order.gift}}</p>
+                <p>Method: 
+                    {{order.method}}</p>
+                    <h1>Cart</h1>
+                       <ul>
+                        <li v-for="(item,index) in cart" :key="index">
+                            {{item.id}}
+                            {{item.title}}
+                            <button v-on:click="deleteitem">delete</button>
+                        </li>
+                       </ul>
+                <button v-on:click="submitForm">Place Order</button>
+
+             </div>
+        </main>
+
+       
+    </div>
+
+    <script type="text/javascript">
+        let webstore = new Vue({
+            el:'#app',
+            data:{
+                sitename:"Vue.js Pet Depot",
+               // product:{
+                 //   id: 1001,
+                  //  title: "Cat Food, 25lb bag",
+                   // description: "a 25 pound bag of",
+                   // price:2000,
+                    // image:'img.png',
+                   // availableInventory:10
+                //},
+                products: products,
+                cart:[],
+                showProduct: true,
+                order:{
+                    firstname:'',
+                    lastname:'',
+                    address:'',
+                    city:'',
+                    state:'',
+                    zip:"",
+                    sendGift:'Send as a gift',
+                    doNotSendGift:'Do not send as a gift',
+                    method:'home'
+
+                },
+                states:{
+                    AL:'Alabama',
+                    AR:'Arizona',
+                    CA:'California',
+                    NV:'Nevada'
+                }
+
+            },
+            methods:{
+                addtocart:function(product){
+                 //   if(product.availableInventory > 0){
+                  //  this.cart.push({
+                   //     id: product.id,
+                    //    title: product.title
+                   // })  }    
+                    this.cart.push(product.id)     
+                },
+                canAddToCart(product){
+                    return product.availableInventory > this.cartCount(product.id);
+
+                },
+                cartCount(id) {
+                let count = 0;
+                for ( let i = 0; i < this.cart.length; i++){
+                    if (this.cart[i] === id) {
+                    count++;
+                }
+            }
+                    return count; },
+                showCheckout(){
+                this.showProduct = this.showProduct ? false : true
+            },
+            submitForm(){
+                alert('Submitted')
+            },
+            deleteitem(){
+                this.cart.splice(0,1)
+                console.log(this.cart);
+                
+            }
+            },
+            computed:{
+                cartItemCount(){
+                   return this.cart.length;
+                    console.log(this.cart.length)
+                },
+            
+            },
+        });
+    </script>
+</body>
+</html>
